@@ -58,7 +58,7 @@ select { padding: 5px 8px; border: 2px solid #111827; border-radius: 6px; backgr
 .vlab { font-weight: bold; }
 .axis-label { fill: #111827; font-size: 11px; font-weight: bold; }
 .leader { fill: none; stroke: #111827; stroke-width: 1; }
-#mapChart { width: clamp(220px, 26vw, 340px); padding: 6px 8px; background: #fff; border: 2px solid #111827; border-radius: 8px; font-size: 11px; }
+#mapChart { position: absolute; left: 10px; bottom: 34px; z-index: 6; width: clamp(220px, 26vw, 340px); padding: 6px 8px; background: #fff; border: 2px solid #111827; border-radius: 8px; font-size: 11px; }
 #mapChart b { color: #0b2545; }
 #mapBars svg { display: block; width: 100%; height: auto; }
 #mapChartToggle { padding: 3px 9px; border: 2px solid #111827; border-radius: 6px; background: #fff; color: #111827; font: bold 11px Arial; cursor: pointer; }
@@ -87,7 +87,7 @@ footer { padding: 2px 12px 5px; font-size: clamp(9px, 0.75vw, 11px); color: #374
         </select>
       </label>
     </div>
-    <div id="views"><div id="viewDiv"></div><svg id="lens" role="group" aria-label="Wilayas"></svg><div id="lensWrap"><div id="lensMapView"></div><svg id="lensSvg" role="group" aria-label="Wilayas dans la loupe"></svg><div id="lensZoom"></div></div></div>
+    <div id="views"><div id="mapChart"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span><b id="mapChartTitle"></b></span><button id="mapChartToggle" aria-expanded="true" aria-controls="mapBars">Masquer</button></div><div id="mapBars"></div></div><div id="viewDiv"></div><svg id="lens" role="group" aria-label="Wilayas"></svg><div id="lensWrap"><div id="lensMapView"></div><svg id="lensSvg" role="group" aria-label="Wilayas dans la loupe"></svg><div id="lensZoom"></div></div></div>
     <p class="sel">Wilaya sélectionnée : aucune</p>
   </section>
 
@@ -114,7 +114,6 @@ footer { padding: 2px 12px 5px; font-size: clamp(9px, 0.75vw, 11px); color: #374
 </main>
 <footer>Pie chart : glissez une part pour changer l'ordre (ou ← → au clavier). Bulles : glissez les bulles pour les déplacer. Survolez la carte : une petite loupe circulaire agrandit la carte autour du curseur. Cliquez sur un point pour le sélectionner. Données pédagogiques illustratives (pas de statistiques officielles). Coordonnées approximatives des centres-villes.</footer>
 
-<div id="mapChart"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span><b id="mapChartTitle"></b></span><button id="mapChartToggle" aria-expanded="false" aria-controls="mapBars">Afficher</button></div><div id="mapBars" style="display:none"></div></div>
 
 <script type="module">
 import EsriMap from "https://js.arcgis.com/5.2/@arcgis/core/Map.js";
@@ -231,7 +230,9 @@ function makeBarChart(selector, m, showVals, speed = 1) {
 
 const mainBar = makeBarChart("#chart", { top: 24, right: 14, bottom: 90, left: 52 }, true);
 const mapBar = makeBarChart("#mapBars", { top: 8, right: 6, bottom: 56, left: 36 }, false, 0.06);
-view.ui.add(document.getElementById("mapChart"), "bottom-left");
+document.getElementById("mapChart").addEventListener("pointerenter", () => {   // la loupe se cache au-dessus du graphique
+  document.getElementById("lensWrap").style.visibility = "hidden";
+});
 const mapBarsDiv = document.getElementById("mapBars"), mapToggle = document.getElementById("mapChartToggle");
 mapToggle.addEventListener("click", () => {
   const show = mapBarsDiv.style.display === "none";
@@ -533,7 +534,7 @@ document.getElementById("lensToggle").addEventListener("click", e => {
 // ---------- Contrôles ----------
 function updateAll() {
   const t = currentMetric === "population" ? "Population" : "Chômage";
-  document.getElementById("chartTitle").textContent = `${t} par wilaya` + (chartType === "pie" ? " (part en %)" : "");
+  document.getElementById("chartTitle").textContent = `${t} par wilaya` + (chartType === "pie" ? "" : "");
   document.getElementById("mapChartTitle").textContent = `${t} (${currentMetric === "population" ? "M" : "%"})`;
   mainBar.svg.style("display", chartType === "bar" ? "block" : "none");
   pieSvg.style("display", chartType === "pie" ? "block" : "none");
